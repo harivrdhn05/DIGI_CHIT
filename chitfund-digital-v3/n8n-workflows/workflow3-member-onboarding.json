@@ -1,0 +1,9 @@
+{
+  "name": "ChitFund - Member Onboarding",
+  "nodes": [
+    { "parameters": { "httpMethod": "POST", "path": "new-member", "responseMode": "onReceived" }, "id": "webhook-1", "name": "New Member Webhook", "type": "n8n-nodes-base.webhook", "typeVersion": 1, "position": [240, 300] },
+    { "parameters": { "url": "={{$env.API_BASE_URL}}/api/webhooks/onboard-member", "method": "POST", "body": { "user_id": "={{$json.user_id}}" }, "options": {} }, "id": "http-1", "name": "Send Welcome Message", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [460, 300] }
+  ],
+  "connections": { "New Member Webhook": { "main": [[{ "node": "Send Welcome Message", "type": "main", "index": 0 }]] } },
+  "settings": { "executionOrder": "v1" }
+}

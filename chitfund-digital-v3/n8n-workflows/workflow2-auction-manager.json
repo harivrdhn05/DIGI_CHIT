@@ -1,0 +1,15 @@
+{
+  "name": "ChitFund - Auction Manager",
+  "nodes": [
+    { "parameters": { "rule": { "interval": [{ "field": "cronExpression", "expression": "0 9 15 * *" }] } }, "id": "cron-1", "name": "15th of Month", "type": "n8n-nodes-base.scheduleTrigger", "typeVersion": 1.1, "position": [240, 300] },
+    { "parameters": { "url": "={{$env.API_BASE_URL}}/api/auctions/open-all", "method": "POST", "options": {} }, "id": "open-auctions", "name": "Open All Auctions", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [460, 300] },
+    { "parameters": { "amount": 86400 }, "id": "wait-24h", "name": "Wait 24 Hours", "type": "n8n-nodes-base.wait", "typeVersion": 1.1, "position": [680, 300] },
+    { "parameters": { "url": "={{$env.API_BASE_URL}}/api/auctions/close-all", "method": "POST", "options": {} }, "id": "close-auctions", "name": "Close & Declare Winners", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [900, 300] }
+  ],
+  "connections": {
+    "15th of Month": { "main": [[{ "node": "Open All Auctions", "type": "main", "index": 0 }]] },
+    "Open All Auctions": { "main": [[{ "node": "Wait 24 Hours", "type": "main", "index": 0 }]] },
+    "Wait 24 Hours": { "main": [[{ "node": "Close & Declare Winners", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

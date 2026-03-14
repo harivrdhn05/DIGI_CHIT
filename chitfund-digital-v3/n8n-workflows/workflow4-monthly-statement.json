@@ -1,0 +1,44 @@
+{
+  "name": "ChitFund - Monthly Statement",
+  "nodes": [
+    {
+      "parameters": { "rule": { "interval": [{ "field": "cronExpression", "expression": "0 9 28 * *" }] } },
+      "id": "cron-1", "name": "Last Day of Month", "type": "n8n-nodes-base.scheduleTrigger", "typeVersion": 1.1, "position": [240, 300]
+    },
+    {
+      "parameters": { "url": "={{$env.API_BASE_URL}}/api/groups/", "options": {} },
+      "id": "http-1", "name": "Get All Groups", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [460, 300]
+    },
+    {
+      "parameters": { "batchSize": 1, "options": {} },
+      "id": "split-1", "name": "Split Groups", "type": "n8n-nodes-base.splitInBatches", "typeVersion": 3, "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{$env.API_BASE_URL}}/api/groups/{{$json.id}}/members", "options": {}
+      },
+      "id": "http-2", "name": "Get Group Members", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [900, 300]
+    },
+    {
+      "parameters": { "batchSize": 1, "options": {} },
+      "id": "split-2", "name": "Split Members", "type": "n8n-nodes-base.splitInBatches", "typeVersion": 3, "position": [1120, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{$env.API_BASE_URL}}/api/webhooks/statements/generate",
+        "method": "POST",
+        "body": { "user_id": "={{$json.user_id}}", "group_id": "={{$json.group_id}}" },
+        "options": {}
+      },
+      "id": "http-3", "name": "Generate Statement PDF", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [1340, 300]
+    }
+  ],
+  "connections": {
+    "Last Day of Month": { "main": [[{ "node": "Get All Groups", "type": "main", "index": 0 }]] },
+    "Get All Groups": { "main": [[{ "node": "Split Groups", "type": "main", "index": 0 }]] },
+    "Split Groups": { "main": [[{ "node": "Get Group Members", "type": "main", "index": 0 }]] },
+    "Get Group Members": { "main": [[{ "node": "Split Members", "type": "main", "index": 0 }]] },
+    "Split Members": { "main": [[{ "node": "Generate Statement PDF", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

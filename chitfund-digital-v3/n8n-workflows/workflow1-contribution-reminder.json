@@ -1,0 +1,23 @@
+{
+  "name": "ChitFund - Contribution Reminder",
+  "nodes": [
+    { "parameters": { "rule": { "interval": [{ "field": "cronExpression", "expression": "0 9 1 * *" }] } }, "id": "cron-1", "name": "1st of Month", "type": "n8n-nodes-base.scheduleTrigger", "typeVersion": 1.1, "position": [240, 300] },
+    { "parameters": { "url": "={{$env.API_BASE_URL}}/api/contributions/pending", "options": {} }, "id": "http-1", "name": "Get Pending Members", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [460, 300] },
+    { "parameters": { "batchSize": 1, "options": {} }, "id": "split-1", "name": "Split Members", "type": "n8n-nodes-base.splitInBatches", "typeVersion": 3, "position": [680, 300] },
+    { "parameters": { "accountSid": "={{$env.TWILIO_ACCOUNT_SID}}", "authToken": "={{$env.TWILIO_AUTH_TOKEN}}", "operation": "send", "from": "whatsapp:+14155238886", "to": "=whatsapp:{{$json.phone}}", "message": "=Hello {{$json.name}}! 👋\n\nMonthly reminder: Please pay your chit fund contribution.\n\n1️⃣ Pay via UPI to your group organizer\n2️⃣ Upload screenshot on ChitFund Digital\n\nDeadline: 10th of this month." }, "id": "twilio-1", "name": "Send Reminder", "type": "n8n-nodes-base.twilio", "typeVersion": 1, "position": [900, 300] },
+    { "parameters": { "amount": 259200 }, "id": "wait-1", "name": "Wait 3 Days", "type": "n8n-nodes-base.wait", "typeVersion": 1.1, "position": [1120, 300] },
+    { "parameters": { "url": "={{$env.API_BASE_URL}}/api/contributions/pending", "options": {} }, "id": "http-2", "name": "Check Still Unpaid", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [1340, 300] },
+    { "parameters": { "batchSize": 1, "options": {} }, "id": "split-2", "name": "Escalation Split", "type": "n8n-nodes-base.splitInBatches", "typeVersion": 3, "position": [1560, 300] },
+    { "parameters": { "accountSid": "={{$env.TWILIO_ACCOUNT_SID}}", "authToken": "={{$env.TWILIO_AUTH_TOKEN}}", "operation": "send", "from": "whatsapp:+14155238886", "to": "=whatsapp:{{$json.phone}}", "message": "=⚠️ URGENT {{$json.name}}: Your chit fund contribution is overdue!\n\nNon-payment will reduce your credit score.\n\nPay now via UPI and upload screenshot: http://localhost:3000" }, "id": "twilio-2", "name": "Escalation Message", "type": "n8n-nodes-base.twilio", "typeVersion": 1, "position": [1780, 300] }
+  ],
+  "connections": {
+    "1st of Month": { "main": [[{ "node": "Get Pending Members", "type": "main", "index": 0 }]] },
+    "Get Pending Members": { "main": [[{ "node": "Split Members", "type": "main", "index": 0 }]] },
+    "Split Members": { "main": [[{ "node": "Send Reminder", "type": "main", "index": 0 }]] },
+    "Send Reminder": { "main": [[{ "node": "Wait 3 Days", "type": "main", "index": 0 }]] },
+    "Wait 3 Days": { "main": [[{ "node": "Check Still Unpaid", "type": "main", "index": 0 }]] },
+    "Check Still Unpaid": { "main": [[{ "node": "Escalation Split", "type": "main", "index": 0 }]] },
+    "Escalation Split": { "main": [[{ "node": "Escalation Message", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}
